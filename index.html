@@ -1,0 +1,809 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORD BUILDER | Prefix & Root Learning</title>
+<style>
+:root {
+  --blue:#356AE6;
+  --blue-light:#EDF3FF;
+  --green:#15966B;
+  --red:#D84B4B;
+  --ink:#202B40;
+  --muted:#77839A;
+  --line:#E5EAF2;
+  --bg:#F5F7FB;
+  --white:#FFFFFF;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Arial,"Noto Sans KR",sans-serif;
+  line-height:1.6;
+}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.app{max-width:850px;margin:auto;min-height:100vh;background:white}
+header{
+  padding:18px 24px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;background:white;z-index:5;
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--blue)}
+.header-info{font-size:12px;color:var(--muted)}
+main{padding:28px 24px 60px}
+.screen{display:none;animation:fade .25s}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+h1{font-size:29px;line-height:1.3;margin:10px 0}
+h2{font-size:22px;margin:10px 0}
+h3{font-size:17px;margin:8px 0}
+p{margin:7px 0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{
+  color:var(--blue);font-size:12px;font-weight:800;
+  letter-spacing:1.5px;
+}
+.card{
+  background:white;border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;margin:15px 0;
+}
+.hero{
+  background:linear-gradient(135deg,#EDF3FF,#F5F7FF);
+  border-radius:24px;padding:30px 25px;margin:12px 0 22px;
+}
+.hero h1{font-size:34px}
+.hero-word{font-size:13px;color:var(--blue);font-weight:bold;letter-spacing:2px}
+.btn{
+  border:0;border-radius:12px;padding:13px 19px;
+  font-weight:750;transition:.15s;
+}
+.btn-primary{background:var(--blue);color:white}
+.btn-secondary{background:var(--blue-light);color:var(--blue)}
+.btn-outline{background:white;border:1px solid var(--line);color:var(--ink)}
+.btn-block{width:100%;margin-top:12px}
+.btn:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{
+  background:#F7F9FC;border-radius:14px;padding:16px;
+}
+.stat strong{font-size:25px;display:block}
+.stat span{font-size:12px;color:var(--muted)}
+.progress{
+  height:8px;background:#E9EDF4;border-radius:20px;overflow:hidden;
+}
+.progress div{height:100%;background:var(--blue);transition:.3s}
+.question-number{color:var(--blue);font-weight:bold;font-size:13px}
+.question{font-size:24px;font-weight:800;margin:12px 0 20px}
+.options{display:grid;gap:10px;margin:20px 0}
+.option{
+  padding:14px 16px;border:1px solid var(--line);
+  border-radius:13px;background:white;text-align:left;
+  display:flex;align-items:center;gap:12px;
+  color:var(--ink);font-weight:600;
+}
+.option.selected{border:2px solid var(--blue);background:var(--blue-light)}
+.option.correct{border:2px solid var(--green);background:#EDFAF4}
+.option.wrong{border:2px solid var(--red);background:#FFF1F1}
+.option .letter{
+  width:28px;height:28px;display:grid;place-items:center;
+  border-radius:8px;background:#F0F2F6;font-size:12px;
+}
+.feedback{
+  border-radius:13px;padding:14px;margin:15px 0;
+  background:#F0F7FF;font-size:14px;
+}
+.feedback.good{background:#EDFAF4;color:#137B57}
+.feedback.bad{background:#FFF1F1;color:#B83A3A}
+.confidence{display:flex;gap:8px;margin:12px 0}
+.confidence button{
+  flex:1;padding:10px 5px;background:white;
+  border:1px solid var(--line);border-radius:10px;
+  font-size:12px;
+}
+.confidence button.selected{border:2px solid var(--blue);background:var(--blue-light)}
+.tag{
+  display:inline-block;padding:4px 10px;border-radius:30px;
+  background:var(--blue-light);color:var(--blue);
+  font-size:12px;font-weight:700;margin:3px;
+}
+.tag.green{background:#E9F8F1;color:var(--green)}
+.tag.orange{background:#FFF5E8;color:#B87522}
+.word-title{font-size:35px;font-weight:900;text-align:center;margin:10px}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.part{
+  border-radius:16px;padding:20px 10px;text-align:center;
+  background:#EDF3FF;
+}
+.part.base{background:#EAF8F1}
+.part strong{font-size:29px;display:block}
+.part small{color:var(--muted)}
+.meaning{
+  background:#F7F9FC;padding:20px;border-radius:15px;text-align:center;
+}
+.meaning strong{font-size:23px;color:var(--green)}
+.example{
+  background:#FFF9EC;border-radius:13px;padding:16px;margin-top:14px;
+}
+.example .english{font-weight:700}
+.word-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.center{text-align:center}
+.result-score{font-size:46px;font-weight:900;color:var(--blue)}
+.word-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--line);gap:10px;
+}
+.word-row:last-child{border:0}
+.badge{
+  padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;
+}
+.badge.good{background:#E9F8F1;color:var(--green)}
+.badge.need{background:#FFF2E2;color:#B87522}
+.badge.weak{background:#FFF0F0;color:var(--red)}
+.timer{font-size:13px;color:var(--muted)}
+.footer-note{font-size:11px;color:var(--muted);text-align:center;margin-top:28px}
+@media(max-width:520px){
+  main{padding:20px 16px 45px}
+  header{padding:14px 16px}
+  .hero{padding:24px 18px}
+  .hero h1{font-size:29px}
+  .parts{gap:8px}
+  .part{padding:17px 5px}
+  .part strong{font-size:25px}
+  .question{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">WORD<span>BUILDER</span></div>
+  <div class="header-info">PREFIX & ROOT VOCABULARY</div>
+</header>
+<main>
+
+<!-- HOME -->
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="hero-word">BUILD YOUR VOCABULARY</div>
+    <h1>Understand the parts.<br>Unlock the meaning.</h1>
+    <p>접두사와 어근을 이해하면 처음 보는 단어도 추론할 수 있어!</p>
+    <div style="margin-top:20px">
+      <span class="tag">10 MINUTES</span>
+      <span class="tag">10 PREFIXES</span>
+      <span class="tag">PERSONALIZED</span>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="startDiagnostic()">
+      START LEARNING →
+    </button>
+  </div>
+  <div class="grid">
+    <div class="stat"><strong>10</strong><span>Prefixes to discover</span></div>
+    <div class="stat"><strong>10 min</strong><span>Daily learning time</span></div>
+  </div>
+  <div class="card">
+    <h3>HOW IT WORKS</h3>
+    <div class="word-row"><span>01. Prefix Diagnostic</span><span class="muted small">2 min</span></div>
+    <div class="word-row"><span>02. Personal Learning Plan</span><span class="muted small">1 min</span></div>
+    <div class="word-row"><span>03. Word Builder</span><span class="muted small">4 min</span></div>
+    <div class="word-row"><span>04. Meaning Challenge</span><span class="muted small">2 min</span></div>
+    <div class="word-row"><span>05. Learning Report</span><span class="muted small">1 min</span></div>
+  </div>
+  <div class="card" id="previousRecord" style="display:none">
+    <h3>YOUR PREVIOUS RECORD</h3>
+    <p id="previousText" class="muted small"></p>
+    <button class="btn btn-outline btn-block" onclick="showHistory()">VIEW LEARNING HISTORY</button>
+  </div>
+  <p class="footer-note">Your learning progress is saved in this browser.</p>
+</section>
+
+<!-- DIAGNOSTIC -->
+<section id="diagnostic" class="screen">
+  <div class="eyebrow">STEP 01 · DIAGNOSTIC</div>
+  <h1>What do you already know?</h1>
+  <p class="muted">각 Prefix의 의미를 선택해 봐. 모르면 '잘 모르겠음'을 선택해도 괜찮아.</p>
+  <div class="card">
+    <div class="question-number" id="diagCount">QUESTION 1 / 10</div>
+    <div class="progress" style="margin-top:12px"><div id="diagProgress" style="width:10%"></div></div>
+    <div class="question" id="diagQuestion"></div>
+    <div class="options" id="diagOptions"></div>
+    <div id="diagConfidence" style="display:none">
+      <p><b>How sure are you?</b></p>
+      <p class="muted small">선택한 답에 얼마나 확신이 있나요?</p>
+      <div class="confidence">
+        <button onclick="setConfidence('sure',this)">Sure<br>확실함</button>
+        <button onclick="setConfidence('unsure',this)">Not sure<br>불확실</button>
+      </div>
+    </div>
+    <div id="diagFeedback"></div>
+    <button class="btn btn-primary btn-block" id="diagNext" disabled onclick="nextDiagnostic()">NEXT →</button>
+  </div>
+</section>
+
+<!-- PLAN -->
+<section id="plan" class="screen">
+  <div class="eyebrow">STEP 02 · YOUR LEARNING PLAN</div>
+  <h1>Your personal word list</h1>
+  <p class="muted">진단 결과를 바탕으로 학습 우선순위를 정했어.</p>
+  <div class="card">
+    <div class="grid">
+      <div class="stat"><strong id="masteredCount">0</strong><span>Mastered</span></div>
+      <div class="stat"><strong id="reviewCount">0</strong><span>Need to review</span></div>
+    </div>
+    <h3 style="margin-top:22px">PREFIX RESULTS</h3>
+    <div id="prefixResults"></div>
+  </div>
+  <div class="card">
+    <h3>YOUR TARGET WORDS</h3>
+    <p class="muted small">취약한 Prefix를 중심으로 선정한 단어야.</p>
+    <div id="targetWords"></div>
+  </div>
+  <button class="btn btn-primary btn-block" onclick="startLearning()">START WORD LEARNING →</button>
+</section>
+
+<!-- LEARNING -->
+<section id="learning" class="screen">
+  <div class="eyebrow">STEP 03 · WORD BUILDER</div>
+  <div class="word-nav">
+    <span class="muted small" id="learnCount">WORD 1 / 6</span>
+    <span class="timer" id="learnTimer">4 MIN</span>
+  </div>
+  <div class="progress"><div id="learnProgress"></div></div>
+  <div class="card">
+    <div class="center">
+      <span class="tag" id="learnPrefixTag">PREFIX</span>
+      <div class="word-title" id="learnWord"></div>
+      <p class="muted small" id="learnPronunciation"></p>
+    </div>
+    <div class="parts">
+      <div class="part">
+        <small>PREFIX</small>
+        <strong id="learnPrefix" style="color:#356AE6"></strong>
+        <small id="learnPrefixMeaning"></small>
+      </div>
+      <div class="part base">
+        <small>BASE</small>
+        <strong id="learnBase" style="color:#15966B"></strong>
+        <small id="learnBaseMeaning"></small>
+      </div>
+    </div>
+    <div class="center muted small">PREFIX + BASE = WORD</div>
+    <div class="meaning">
+      <div class="muted small">WORD MEANING</div>
+      <strong id="learnMeaning"></strong>
+      <p id="learnExplanation" class="small"></p>
+    </div>
+    <div class="example">
+      <div class="muted small">EXAMPLE SENTENCE</div>
+      <p class="english" id="learnExample"></p>
+      <p class="small" id="learnTranslation"></p>
+    </div>
+    <div class="feedback" id="learnTip"></div>
+  </div>
+  <button class="btn btn-primary btn-block" onclick="nextLearning()" id="learnNext">NEXT WORD →</button>
+</section>
+
+<!-- PRACTICE -->
+<section id="practice" class="screen">
+  <div class="eyebrow">STEP 04 · MEANING CHALLENGE</div>
+  <h1>Can you unlock the meaning?</h1>
+  <p class="muted">배운 Prefix를 새로운 단어에 적용해 봐.</p>
+  <div class="card">
+    <div class="question-number" id="practiceCount">QUESTION 1</div>
+    <div class="progress" style="margin-top:12px"><div id="practiceProgress"></div></div>
+    <div class="question" id="practiceWord"></div>
+    <p class="muted small" id="practiceHint"></p>
+    <div class="options" id="practiceOptions"></div>
+    <div id="practiceFeedback"></div>
+    <button class="btn btn-primary btn-block" id="practiceNext" disabled onclick="nextPractice()">CHECK →</button>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section id="report" class="screen">
+  <div class="eyebrow">STEP 05 · LEARNING REPORT</div>
+  <div class="card center">
+    <div style="font-size:45px">🎉</div>
+    <h1>Learning Complete!</h1>
+    <p class="muted">오늘의 어휘 학습을 마쳤어.</p>
+    <div class="result-score" id="finalScore">0%</div>
+    <p class="muted small">Meaning Challenge Accuracy</p>
+  </div>
+  <div class="grid">
+    <div class="stat"><strong id="wordsStudied">0</strong><span>Words studied</span></div>
+    <div class="stat"><strong id="practiceCorrect">0 / 3</strong><span>Correct answers</span></div>
+  </div>
+  <div class="card">
+    <h3>YOUR PREFIX MASTERY</h3>
+    <div id="finalPrefixes"></div>
+  </div>
+  <div class="card">
+    <h3>WORDS TO REVIEW</h3>
+    <div id="reviewWords"></div>
+  </div>
+  <div class="card">
+    <h3>LEARNING FEEDBACK</h3>
+    <p id="finalFeedback"></p>
+    <p class="muted small" id="nextGoal"></p>
+  </div>
+  <button class="btn btn-primary btn-block" onclick="saveAndFinish()">SAVE & FINISH</button>
+  <button class="btn btn-outline btn-block" onclick="location.reload()">BACK TO HOME</button>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="screen">
+  <div class="eyebrow">YOUR PROGRESS</div>
+  <h1>Learning History</h1>
+  <div id="historyContent"></div>
+  <button class="btn btn-outline btn-block" onclick="showScreen('home')">BACK TO HOME</button>
+</section>
+
+</main>
+</div>
+
+<script>
+/* ==========================================
+   WORD BUILDER CONTENT DATABASE
+   ========================================== */
+
+const prefixes = [
+ {
+  id:"un",label:"un-",meaning:"not / opposite",
+  ko:"~이 아닌, 반대",
+  question:"What does the prefix 'un-' mean?",
+  options:["Again","Not or opposite","Before","Between"],
+  answer:1,
+  words:[
+   {word:"unfair",base:"fair",baseKo:"공정한",meaning:"불공평한",ex:"It is unfair to blame one person.",ko:"한 사람을 비난하는 것은 불공평하다.",tip:"un- changes fair (공정한) to its opposite."},
+   {word:"unclear",base:"clear",baseKo:"명확한",meaning:"명확하지 않은",ex:"The instructions were unclear.",ko:"그 지시사항은 명확하지 않았다.",tip:"un- changes clear (명확한) to not clear."}
+  ],
+  transfer:{word:"unhealthy",base:"healthy",meaning:"건강에 좋지 않은",options:["Very healthy","Not healthy","Healthy again","Healthy before"],answer:1,hint:"un- means NOT."}
+ },
+ {
+  id:"re",label:"re-",meaning:"again / back",
+  ko:"다시, 되돌아",
+  question:"What does the prefix 're-' mean?",
+  options:["Not","Too much","Again","Before"],
+  answer:2,
+  words:[
+   {word:"reuse",base:"use",baseKo:"사용하다",meaning:"재사용하다",ex:"We should reuse plastic bags.",ko:"우리는 비닐봉지를 재사용해야 한다.",tip:"re- means again. Use something one more time."},
+   {word:"rebuild",base:"build",baseKo:"짓다, 만들다",meaning:"다시 짓다",ex:"They will rebuild the old school.",ko:"그들은 오래된 학교를 다시 지을 것이다.",tip:"re- + build = build again."}
+  ],
+  transfer:{word:"reconsider",base:"consider",meaning:"다시 생각하다",options:["Think again","Think incorrectly","Think too much","Think before"],answer:0,hint:"re- means AGAIN."}
+ },
+ {
+  id:"dis",label:"dis-",meaning:"not / opposite / apart",
+  ko:"반대, 부정, 분리",
+  question:"What is a common meaning of 'dis-'?",
+  options:["Before","Not or opposite","Again","Between"],
+  answer:1,
+  words:[
+   {word:"disagree",base:"agree",baseKo:"동의하다",meaning:"동의하지 않다",ex:"I disagree with his opinion.",ko:"나는 그의 의견에 동의하지 않는다.",tip:"dis- gives agree an opposite meaning."},
+   {word:"disconnect",base:"connect",baseKo:"연결하다",meaning:"연결을 끊다",ex:"Please disconnect the computer.",ko:"컴퓨터의 연결을 끊어 주세요.",tip:"dis- can mean separation or taking apart."}
+  ],
+  transfer:{word:"disappear",base:"appear",meaning:"사라지다",options:["Appear again","Stop appearing","Appear before","Appear between"],answer:1,hint:"dis- gives appear an opposite or reversing meaning."}
+ },
+ {
+  id:"pre",label:"pre-",meaning:"before",
+  ko:"이전, 미리",
+  question:"What does the prefix 'pre-' mean?",
+  options:["Before","After","Not","Wrongly"],
+  answer:0,
+  words:[
+   {word:"preview",base:"view",baseKo:"보다",meaning:"미리 보다, 시사회",ex:"We watched a preview of the movie.",ko:"우리는 영화의 예고편을 보았다.",tip:"pre- + view = view before the main event."},
+   {word:"prepay",base:"pay",baseKo:"지불하다",meaning:"미리 지불하다",ex:"You must prepay for the ticket.",ko:"그 표는 미리 결제해야 한다.",tip:"pre- means before; prepay means pay before."}
+  ],
+  transfer:{word:"preheat",base:"heat",meaning:"미리 가열하다",options:["Heat again","Heat before cooking","Heat incorrectly","Heat too much"],answer:1,hint:"pre- means BEFORE."}
+ },
+ {
+  id:"mis",label:"mis-",meaning:"wrongly / badly",
+  ko:"잘못, 부정확하게",
+  question:"What does the prefix 'mis-' usually mean?",
+  options:["Again","Between","Wrongly","Before"],
+  answer:2,
+  words:[
+   {word:"misuse",base:"use",baseKo:"사용하다",meaning:"잘못 사용하다",ex:"Do not misuse this information.",ko:"이 정보를 잘못 사용하지 마라.",tip:"mis- means wrongly. Misuse = use in the wrong way."},
+   {word:"misread",base:"read",baseKo:"읽다",meaning:"잘못 읽다",ex:"I misread the question.",ko:"나는 그 질문을 잘못 읽었다.",tip:"mis- + read = read incorrectly."}
+  ],
+  transfer:{word:"misinform",base:"inform",meaning:"잘못된 정보를 주다",options:["Inform again","Inform wrongly","Inform before","Inform too much"],answer:1,hint:"mis- means WRONGLY."}
+ },
+ {
+  id:"over",label:"over-",meaning:"too much / above",
+  ko:"지나치게, 위에",
+  question:"What does 'over-' mean in 'overuse'?",
+  options:["Too much","Too little","Again","Not"],
+  answer:0,
+  words:[
+   {word:"overuse",base:"use",baseKo:"사용하다",meaning:"지나치게 사용하다",ex:"We should not overuse our phones.",ko:"우리는 휴대전화를 지나치게 사용해서는 안 된다.",tip:"over- means too much."},
+   {word:"overcook",base:"cook",baseKo:"요리하다",meaning:"지나치게 요리하다",ex:"Do not overcook the vegetables.",ko:"채소를 지나치게 익히지 마라.",tip:"over- + cook = cook for too long or too much."}
+  ],
+  transfer:{word:"overcharge",base:"charge",meaning:"요금을 지나치게 청구하다",options:["Charge too much","Charge again","Charge too little","Charge before"],answer:0,hint:"over- means TOO MUCH."}
+ },
+ {
+  id:"under",label:"under-",meaning:"too little / below",
+  ko:"부족하게, 아래에",
+  question:"What does 'under-' mean in 'underpay'?",
+  options:["Too much","Again","Too little","Before"],
+  answer:2,
+  words:[
+   {word:"underpay",base:"pay",baseKo:"지불하다",meaning:"적게 지불하다",ex:"Some companies underpay their workers.",ko:"일부 회사는 노동자들에게 적게 지불한다.",tip:"under- means too little."},
+   {word:"underestimate",base:"estimate",baseKo:"추정하다, 평가하다",meaning:"과소평가하다",ex:"Do not underestimate your ability.",ko:"자신의 능력을 과소평가하지 마라.",tip:"under- means less than the correct amount or value."}
+  ],
+  transfer:{word:"undercook",base:"cook",meaning:"덜 익히다",options:["Cook too much","Cook again","Cook too little","Cook before"],answer:2,hint:"under- means TOO LITTLE."}
+ },
+ {
+  id:"non",label:"non-",meaning:"not / without",
+  ko:"~이 아닌, ~이 없는",
+  question:"What does the prefix 'non-' mean?",
+  options:["Not","Again","Between","Wrongly"],
+  answer:0,
+  words:[
+   {word:"nonfiction",base:"fiction",baseKo:"허구, 소설",meaning:"논픽션, 사실에 기반한 글",ex:"I enjoy reading nonfiction books.",ko:"나는 논픽션 책을 읽는 것을 즐긴다.",tip:"non- + fiction = writing that is not fiction."},
+   {word:"nonverbal",base:"verbal",baseKo:"언어적인",meaning:"비언어적인",ex:"A smile is a form of nonverbal communication.",ko:"미소는 비언어적 의사소통의 한 형태이다.",tip:"non- means not; nonverbal means not using words."}
+  ],
+  transfer:{word:"nonstop",base:"stop",meaning:"멈추지 않는, 직행의",options:["Stop again","Not stopping","Stop before","Stop incorrectly"],answer:1,hint:"non- means NOT."}
+ },
+ {
+  id:"im",label:"in- / im-",meaning:"not",
+  ko:"부정, ~이 아닌",
+  question:"What does 'im-' mean in 'impossible'?",
+  options:["Again","Not","Too much","Between"],
+  answer:1,
+  words:[
+   {word:"impossible",base:"possible",baseKo:"가능한",meaning:"불가능한",ex:"Nothing is impossible with effort.",ko:"노력하면 불가능한 것은 없다.",tip:"im- is a form of in-. It means not."},
+   {word:"incorrect",base:"correct",baseKo:"정확한, 올바른",meaning:"부정확한, 틀린",ex:"Your answer is incorrect.",ko:"네 답은 틀렸다.",tip:"in- + correct = not correct."}
+  ],
+  transfer:{word:"incomplete",base:"complete",meaning:"불완전한, 끝나지 않은",options:["Complete again","Not complete","Too complete","Complete before"],answer:1,hint:"in- means NOT. The spelling changes in some words, such as impossible."}
+ },
+ {
+  id:"inter",label:"inter-",meaning:"between / among",
+  ko:"사이, 상호 간에",
+  question:"What does the prefix 'inter-' mean?",
+  options:["Not","Before","Between","Too much"],
+  answer:2,
+  words:[
+   {word:"interact",base:"act",baseKo:"행동하다",meaning:"상호작용하다",ex:"Students interact with each other.",ko:"학생들은 서로 상호작용한다.",tip:"inter- suggests acting with or between people."},
+   {word:"international",base:"nation",baseKo:"국가",meaning:"국제적인",ex:"English is used in international communication.",ko:"영어는 국제적인 의사소통에 사용된다.",tip:"inter- + nation + -al = between or among nations."}
+  ],
+  transfer:{word:"interconnect",base:"connect",meaning:"서로 연결하다",options:["Connect again","Connect wrongly","Connect with each other","Not connected"],answer:2,hint:"inter- means BETWEEN or AMONG."}
+ }
+];
+
+/* ==========================================
+   APP STATE
+   ========================================== */
+let diagnosticIndex=0;
+let diagnosticAnswers=[];
+let selectedDiag=null;
+let confidence=null;
+let learningWords=[];
+let learningIndex=0;
+let practiceQuestions=[];
+let practiceIndex=0;
+let practiceAnswers=[];
+let selectedPractice=null;
+let startTime=0;
+
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo(0,0);
+}
+
+function startDiagnostic(){
+ diagnosticIndex=0;
+ diagnosticAnswers=[];
+ selectedDiag=null;
+ confidence=null;
+ startTime=Date.now();
+ renderDiagnostic();
+ showScreen("diagnostic");
+}
+
+function renderDiagnostic(){
+ const p=prefixes[diagnosticIndex];
+ document.getElementById("diagCount").textContent=
+  `QUESTION ${diagnosticIndex+1} / ${prefixes.length}`;
+ document.getElementById("diagProgress").style.width=
+  `${(diagnosticIndex+1)/prefixes.length*100}%`;
+ document.getElementById("diagQuestion").textContent=p.question;
+ document.getElementById("diagOptions").innerHTML=
+  p.options.map((o,i)=>`
+   <button class="option ${selectedDiag===i?"selected":""}"
+    onclick="selectDiag(${i})">
+    <span class="letter">${String.fromCharCode(65+i)}</span>${o}
+   </button>`).join("");
+ document.getElementById("diagConfidence").style.display="none";
+ document.getElementById("diagFeedback").innerHTML="";
+ document.getElementById("diagNext").disabled=true;
+ document.getElementById("diagNext").textContent="NEXT →";
+}
+
+function selectDiag(i){
+ selectedDiag=i;
+ confidence=null;
+ document.querySelectorAll("#diagOptions .option").forEach((b,n)=>{
+  b.classList.toggle("selected",n===i);
+ });
+ document.getElementById("diagConfidence").style.display="block";
+ document.querySelectorAll(".confidence button").forEach(b=>b.classList.remove("selected"));
+ document.getElementById("diagNext").disabled=true;
+}
+
+function setConfidence(value,button){
+ confidence=value;
+ document.querySelectorAll(".confidence button").forEach(b=>b.classList.remove("selected"));
+ button.classList.add("selected");
+ const p=prefixes[diagnosticIndex];
+ const correct=selectedDiag===p.answer;
+ diagnosticAnswers[diagnosticIndex]={
+  prefix:p.id,correct,confidence:value,
+  mastered:correct && value==="sure",
+  selected:selectedDiag
+ };
+ document.getElementById("diagFeedback").innerHTML=
+  correct
+   ?'<div class="feedback good">✓ Correct! 잘했어. 다음 문제로 넘어가자.</div>'
+   :`<div class="feedback bad">정답은 ${p.options[p.answer]}이야. 학습 단계에서 다시 살펴보자.</div>`;
+ document.getElementById("diagNext").disabled=false;
+ document.getElementById("diagNext").textContent=
+  diagnosticIndex===9?"SEE MY RESULTS →":"NEXT →";
+}
+
+function nextDiagnostic(){
+ if(!diagnosticAnswers[diagnosticIndex])return;
+ if(diagnosticIndex<9){
+  diagnosticIndex++;
+  selectedDiag=null;
+  confidence=null;
+  renderDiagnostic();
+ }else{
+  buildPlan();
+  showScreen("plan");
+ }
+}
+
+/* ==========================================
+   PERSONALIZED LEARNING PLAN
+   ========================================== */
+function buildPlan(){
+ const results=prefixes.map(p=>{
+  const a=diagnosticAnswers.find(x=>x.prefix===p.id);
+  return {...p,mastered:a.mastered,correct:a.correct,confidence:a.confidence};
+ });
+ const mastered=results.filter(x=>x.mastered).length;
+ document.getElementById("masteredCount").textContent=mastered;
+ document.getElementById("reviewCount").textContent=10-mastered;
+
+ document.getElementById("prefixResults").innerHTML=results.map(p=>`
+  <div class="word-row">
+   <div><b>${p.label}</b><div class="muted small">${p.ko}</div></div>
+   <span class="badge ${p.mastered?"good":p.correct?"need":"weak"}">
+    ${p.mastered?"MASTERED":p.correct?"DEVELOPING":"NOT YET"}
+   </span>
+  </div>`).join("");
+
+ // Select up to 3 weakest prefixes, then study two words each.
+ let weak=results.filter(p=>!p.mastered);
+ weak.sort((a,b)=>
+  (Number(a.correct)-Number(b.correct)) ||
+  (a.confidence==="unsure"?-1:1)
+ );
+ let chosen=weak.slice(0,3);
+
+ // If all are mastered, provide extension/review.
+ if(chosen.length===0){
+  chosen=[results[0],results[4],results[8]];
+ }
+ learningWords=chosen.flatMap(p=>
+  p.words.map(w=>({...w,prefix:p}))
+ );
+
+ document.getElementById("targetWords").innerHTML=
+ learningWords.map(w=>`
+  <div class="word-row">
+   <div><b>${w.word}</b><div class="muted small">${w.prefix.label} + ${w.base}</div></div>
+   <span class="muted small">${w.meaning}</span>
+  </div>`).join("");
+}
+
+function startLearning(){
+ learningIndex=0;
+ renderLearning();
+ showScreen("learning");
+}
+
+function renderLearning(){
+ const w=learningWords[learningIndex];
+ document.getElementById("learnCount").textContent=
+  `WORD ${learningIndex+1} / ${learningWords.length}`;
+ document.getElementById("learnProgress").style.width=
+  `${(learningIndex+1)/learningWords.length*100}%`;
+ document.getElementById("learnWord").textContent=w.word;
+ document.getElementById("learnPronunciation").textContent="Read the word aloud.";
+ document.getElementById("learnPrefixTag").textContent=w.prefix.label;
+ document.getElementById("learnPrefix").textContent=w.prefix.label;
+ document.getElementById("learnPrefixMeaning").textContent=w.prefix.ko;
+ document.getElementById("learnBase").textContent=w.base;
+ document.getElementById("learnBaseMeaning").textContent=w.baseKo;
+ document.getElementById("learnMeaning").textContent=w.meaning;
+ document.getElementById("learnExplanation").textContent=
+  `${w.prefix.label} + ${w.base} → ${w.meaning}`;
+ document.getElementById("learnExample").textContent=w.ex;
+ document.getElementById("learnTranslation").textContent=w.ko;
+ document.getElementById("learnTip").textContent="💡 "+w.tip;
+ document.getElementById("learnNext").textContent=
+  learningIndex===learningWords.length-1?"START CHALLENGE →":"NEXT WORD →";
+}
+
+function nextLearning(){
+ if(learningIndex<learningWords.length-1){
+  learningIndex++;
+  renderLearning();
+ }else{
+  startPractice();
+ }
+}
+
+/* ==========================================
+   PRACTICE: NEW TRANSFER WORDS
+   ========================================== */
+function startPractice(){
+ practiceQuestions=[];
+ practiceAnswers=[];
+ practiceIndex=0;
+ selectedPractice=null;
+
+ // Use a transfer word from each selected prefix.
+ const used=new Set(learningWords.map(w=>w.prefix.id));
+ const chosen=prefixes.filter(p=>used.has(p.id));
+ practiceQuestions=chosen.slice(0,3).map(p=>({
+  ...p.transfer,prefix:p
+ }));
+
+ renderPractice();
+ showScreen("practice");
+}
+
+function renderPractice(){
+ const q=practiceQuestions[practiceIndex];
+ document.getElementById("practiceCount").textContent=
+  `QUESTION ${practiceIndex+1} / ${practiceQuestions.length}`;
+ document.getElementById("practiceProgress").style.width=
+  `${(practiceIndex+1)/practiceQuestions.length*100}%`;
+ document.getElementById("practiceWord").textContent=q.word;
+ document.getElementById("practiceHint").textContent=
+  `Hint: ${q.prefix.label} means ${q.prefix.meaning}.`;
+ document.getElementById("practiceOptions").innerHTML=
+  q.options.map((o,i)=>`
+   <button class="option" onclick="selectPractice(${i})">
+    <span class="letter">${String.fromCharCode(65+i)}</span>${o}
+   </button>`).join("");
+ document.getElementById("practiceFeedback").innerHTML="";
+ document.getElementById("practiceNext").disabled=true;
+ document.getElementById("practiceNext").textContent=
+  practiceIndex===practiceQuestions.length-1?"SEE MY REPORT →":"CHECK →";
+}
+
+function selectPractice(i){
+ if(practiceAnswers[practiceIndex]!==undefined)return;
+ selectedPractice=i;
+ const q=practiceQuestions[practiceIndex];
+ const correct=i===q.answer;
+ practiceAnswers[practiceIndex]={correct,selected:i,word:q.word};
+
+ document.querySelectorAll("#practiceOptions .option").forEach((b,n)=>{
+  if(n===q.answer)b.classList.add("correct");
+  else if(n===i)b.classList.add("wrong");
+  b.disabled=true;
+ });
+ document.getElementById("practiceFeedback").innerHTML=correct
+  ?`<div class="feedback good"><b>✓ Correct!</b><br>${q.word} = ${q.meaning}.<br>${q.hint}</div>`
+  :`<div class="feedback bad"><b>Not quite!</b><br>정답: ${q.meaning}<br>${q.hint}<br>Prefix와 Base의 의미를 다시 확인해 봐.</div>`;
+ document.getElementById("practiceNext").disabled=false;
+}
+
+function nextPractice(){
+ if(practiceIndex<practiceQuestions.length-1){
+  practiceIndex++;
+  selectedPractice=null;
+  renderPractice();
+ }else{
+  buildReport();
+  showScreen("report");
+ }
+}
+
+/* ==========================================
+   REPORT AND LOCAL STORAGE
+   ========================================== */
+function buildReport(){
+ const correct=practiceAnswers.filter(a=>a.correct).length;
+ const total=practiceQuestions.length;
+ const score=Math.round(correct/total*100);
+
+ document.getElementById("finalScore").textContent=score+"%";
+ document.getElementById("wordsStudied").textContent=learningWords.length;
+ document.getElementById("practiceCorrect").textContent=`${correct} / ${total}`;
+
+ document.getElementById("finalPrefixes").innerHTML=
+  prefixes.map(p=>{
+   const a=diagnosticAnswers.find(x=>x.prefix===p.id);
+   return `<div class="word-row">
+    <b>${p.label}</b>
+    <span class="badge ${a.mastered?"good":a.correct?"need":"weak"}">
+    ${a.mastered?"MASTERED":a.correct?"DEVELOPING":"REVIEW"}
+    </span>
+   </div>`;
+  }).join("");
+
+ let review=practiceAnswers.filter(a=>!a.correct).map(a=>a.word);
+ document.getElementById("reviewWords").innerHTML=
+  review.length
+   ?review.map(w=>`<div class="word-row"><b>${w}</b><span class="badge need">REVIEW</span></div>`).join("")
+   :'<p class="muted">Great job! No incorrect answers.</p>';
+
+ let feedback=score===100
+  ?"Excellent! 새로운 단어에도 Prefix 지식을 잘 적용했어."
+  :score>=66
+  ?"Good work! 기본적인 의미 추론을 잘했어. 틀린 문제를 다시 확인해 봐."
+  :"Keep practicing! Prefix의 의미와 Base의 뜻을 다시 연결해 보자.";
+
+ document.getElementById("finalFeedback").textContent=feedback;
+ document.getElementById("nextGoal").textContent=
+  "다음 목표: 오늘 학습한 Prefix를 활용해 새로운 단어의 의미를 추론해 보기.";
+
+}
+
+function saveAndFinish(){
+ const history=JSON.parse(localStorage.getItem("wordBuilderHistory")||"[]");
+ const record={
+  date:new Date().toISOString(),
+  score:practiceAnswers.length
+   ?Math.round(practiceAnswers.filter(a=>a.correct).length/practiceAnswers.length*100):0,
+  words:learningWords.map(w=>w.word),
+  diagnostic:diagnosticAnswers,
+  practice:practiceAnswers,
+  mastered:diagnosticAnswers.filter(a=>a.mastered).length,
+  duration:Math.round((Date.now()-startTime)/1000)
+ };
+ history.push(record);
+ localStorage.setItem("wordBuilderHistory",JSON.stringify(history));
+ updateHomeRecord();
+ alert("Your learning record has been saved!");
+ showScreen("home");
+}
+
+function updateHomeRecord(){
+ const history=JSON.parse(localStorage.getItem("wordBuilderHistory")||"[]");
+ if(!history.length)return;
+ document.getElementById("previousRecord").style.display="block";
+ const last=history[history.length-1];
+ document.getElementById("previousText").textContent=
+  `Latest score: ${last.score}% · ${last.words.length} words studied · ${history.length} sessions`;
+}
+
+function showHistory(){
+ const history=JSON.parse(localStorage.getItem("wordBuilderHistory")||"[]");
+ document.getElementById("historyContent").innerHTML=history.length
+ ?history.slice().reverse().map((r,i)=>`
+  <div class="card">
+   <b>Session ${history.length-i}</b>
+   <div class="result-score" style="font-size:30px">${r.score}%</div>
+   <p class="muted small">${new Date(r.date).toLocaleString("ko-KR")}</p>
+   <p class="small">Words: ${r.words.join(", ")}</p>
+   <p class="small">Mastered prefixes: ${r.mastered}/10</p>
+  </div>`).join("")
+ :'<div class="card">아직 저장된 학습 기록이 없습니다.</div>';
+ showScreen("history");
+}
+
+updateHomeRecord();
+</script>
+</body>
+</html>
